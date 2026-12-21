@@ -10,6 +10,7 @@ ADDONS = {
     "opener": ("3175146", "project-tab-opener@akikuno.github.io", "Project-Tab-Opener"),
     # Created by its first unlisted upload; the API accepts the GUID in place of the number.
     "guard": (None, "enter-guard@akikuno.github.io", "Enter-Guard"),
+    "warmtab": (None, "warm-tab@akikuno.github.io", "Warm-Tab"),
 }
 # Plain, unminified packages: the reviewed unsigned ZIP is the source.
 PREVIEWS = {
@@ -18,14 +19,22 @@ PREVIEWS = {
 }
 for key, (_,label,guid) in PREVIEWS.items():
     ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
-NO_SOURCE = {"guard", *PREVIEWS}
-# Install card added to index.html by the first release (see lang.js for translations).
+NO_SOURCE = {"guard", "warmtab", *PREVIEWS}
+# Install card added to index.html by the first release (see lang.js for translations), and the id of its link.
+CARD_IDS = {"guard": "add3", "warmtab": "add4"}
 CARDS = {
     "guard": """<article>
 <img src="enter-guard.png" alt="">
 <h2 id="guard">Enter Guard for AI Chat</h2>
 <p id="guardText">Prevent accidental sends in ChatGPT, Claude, Gemini and other AI chats. Enter adds a line break and Ctrl + Enter (⌘ + Enter on Mac) sends.</p>
 <a href="{name}" data-updates="auto" aria-labelledby="add3 guard" id="add3"><span>Firefox</span><span>v{version}</span></a>
+</article>
+""",
+    "warmtab": """<article>
+<img src="warm-tab.png" alt="">
+<h2 id="warmtab">Warm Tab for ChatGPT &amp; Claude</h2>
+<p id="warmText">Reuse an open ChatGPT or Claude tab and start a new chat without waiting for the page to load. Optional load-time records stay in your browser.</p>
+<a href="{name}" data-updates="auto" aria-labelledby="add4 warmtab" id="add4"><span>Firefox</span><span>v{version}</span></a>
 </article>
 """,
 }
@@ -244,7 +253,7 @@ def first_stage(product,v,data):
         link=f'<a href="{name}" data-updates="auto" aria-labelledby="{ident} trialBadge" id="{ident}"><span>{title}</span><span>v{v}</span></a>'
         html=html.replace(marker,link+"\n"+marker)
     else:
-        require('id="add3"' not in html,"Unexpected release page")
+        require(f'id="{CARD_IDS[product]}"' not in html,"Unexpected release page")
         html=html.replace("</section>",CARDS[product].format(name=name,version=v)+"</section>")
     feed=json.loads(Path("updates.json").read_text())
     feed["addons"][guid]={"updates":[dict(version=v,update_link=SITE+name,update_hash=digest(data),
