@@ -1,6 +1,6 @@
 {
-  "version": "1.8.1",
-  "source_commit": "a1fb5b41e72474334253338ef44dea7c9d0fd05d",
-  "unsigned": "884d5f364bb4891ebf071d651447b4f74b9e9521417ec31b80be7dd5582388c7",
-  "source": "5b92592bf1a1fb4b775bd893d461649cbe5d0bc01d880ba57c5c22591152f12f"
+  "version": "1.8.2",
+  "source_commit": "487cd8fd4a14cca6c29084905dc1708a1283039d",
+  "unsigned": "8b7968c7ad405cf2724d75840495d3c1a9cf0695e2bef706aa62880c0a13e956",
+  "source": "7576f6e33c1aa9764dadfee41a105880d510c7a71c57622f387482b6f2a5bbbb"
 }
