@@ -69,6 +69,20 @@
           }
         }
       ]
+    },
+    "warm-tab@akikuno.github.io": {
+      "updates": [
+        {
+          "version": "1.1.0",
+          "update_link": "https://akikuno.github.io/firefox-install/warm-tab-1.1.0.xpi",
+          "update_hash": "sha256:3f704134c8375ab978ae4a9e8acdc7c63e9db24a059769b3a240d77ab2e4d57f",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
