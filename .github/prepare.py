@@ -49,8 +49,8 @@ if __name__=="__main__":
     require(not run("git","status","--porcelain") and run("git","branch","--show-current")=="main","Clean main required")
     require(run("git","remote","get-url","origin")=="https://github.com/akikuno/firefox-install.git","Unexpected remote")
     require(a.dock or a.opener,"Choose a version")
-    for key in ADDONS:
-        if getattr(a,key):prepare(a.folder,key,getattr(a,key))
+    for key,selected in (("dock",a.dock),("opener",a.opener)):
+        if selected:prepare(a.folder,key,selected)
     run("git","add","--",".github/candidates")
     if run("git","diff","--cached","--name-only"):
         run("git","commit","-m","Stage reviewed Firefox builds","--",".github/candidates")
