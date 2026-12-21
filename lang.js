@@ -50,12 +50,23 @@ const updates = {
   'zh-Hant': ['支援自動更新', '手動更新'],
   ko: ['자동 업데이트 지원', '수동 업데이트']
 };
+const trials = {
+  en: ['Firefox · Preview','Separate from the ChatGPT editions. Allow each site in the extension menu and reload. Settings stay on this device. No Drive sync.'],
+  ja: ['Firefox · 試験版','ChatGPT 版と併用できます。拡張機能のメニューで利用するサイトを許可し、再読み込みしてください。設定はこの端末だけに保存し、Drive 同期は行いません。'],
+  'zh-Hans': ['Firefox · 测试版','可与 ChatGPT 版同时使用。在扩展菜单中授权网站后重新加载。设置仅保存在此设备上，不与 Drive 同步。'],
+  'zh-Hant': ['Firefox · 測試版','可與 ChatGPT 版並用。在擴充套件選單中允許網站後重新載入。設定僅儲存在此裝置，不與 Drive 同步。'],
+  ko: ['Firefox · 시험판','ChatGPT 버전과 함께 사용할 수 있습니다. 확장 프로그램 메뉴에서 사이트를 허용하고 새로고침하세요. 설정은 이 기기에만 저장되며 Drive와 동기화되지 않습니다.']
+};
 function render(lang) {
+  if (byId('trialBadge')) {
+    byId('trialBadge').textContent = trials[lang][0];
+    byId('trialText').textContent = trials[lang][1];
+  }
   document.documentElement.lang = lang;
   byId('language').value = lang;
   ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
   const labels = updates[lang];
-  ['add1','add2','add3'].forEach(id => {
+  ['add1','add2','add3','trialDock','trialOpener'].forEach(id => {
     const link = byId(id);
     if (!link) return;
     const mode = link.dataset.updates === 'auto' ? labels[0] : labels[1];

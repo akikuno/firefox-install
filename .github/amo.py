@@ -12,7 +12,13 @@ ADDONS = {
     "guard": (None, "enter-guard@akikuno.github.io", "Enter-Guard"),
 }
 # Plain, unminified packages: the reviewed unsigned ZIP is the source.
-NO_SOURCE = {"guard"}
+PREVIEWS = {
+    "dock-preview": ("trialDock","Project Dock","preview-dock@akikuno.github.io"),
+    "opener-preview": ("trialOpener","Project Tab Opener","preview-tab-opener@akikuno.github.io"),
+}
+for key, (_,label,guid) in PREVIEWS.items():
+    ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
+NO_SOURCE = {"guard", *PREVIEWS}
 # Install card added to index.html by the first release (see lang.js for translations).
 CARDS = {
     "guard": """<article>
@@ -157,6 +163,13 @@ def candidate(product):
         files.append(data)
     g=manifest(archive(files[0]),product,v)
     require(g.get("update_url")==SITE+"updates.json" and g["strict_min_version"]=="142.0","Update configuration mismatch")
+    if product in PREVIEWS:
+        m=json.loads(archive(files[0])["manifest.json"])
+        require(m["name"]==PREVIEWS[product][1]+" Preview" and not m.get("content_scripts") and
+                not m.get("host_permissions") and set(m["optional_host_permissions"])==
+                {"https://claude.ai/*","https://gemini.google.com/*"} and
+                set(m["permissions"])<={"storage","alarms","scripting"} and
+                "connect-src 'none'" in m["content_security_policy"]["extension_pages"],"Preview scope mismatch")
     if product in NO_SOURCE:
         return v,files[0],None
     require(cfg["unsigned"] in archive(files[1])["README.md"].decode(),"Source instructions mismatch")
@@ -214,8 +227,25 @@ def first_stage(product,v,data):
     name=f"{label.lower()}-{v}.xpi"
     require(not Path(name).exists(),"Existing release")
     html=Path("index.html").read_text(encoding="utf8")
-    require(html.count("</section>")==1 and 'id="add3"' not in html,"Unexpected release page")
-    html=html.replace("</section>",CARDS[product].format(name=name,version=v)+"</section>")
+    require(html.count("</section>")==1,"Unexpected release page")
+    if product in PREVIEWS:
+        ident,title,_=PREVIEWS[product]
+        require(f'id="{ident}"' not in html,"Duplicate preview")
+        marker="<!-- preview links -->"
+        if marker not in html:
+            card="""<article class="trial">
+<small id="trialBadge">Firefox · Preview</small>
+<h2>Claude &amp; Gemini</h2>
+<p id="trialText">Separate from the ChatGPT editions. Allow each site in the extension menu and reload. Settings stay on this device. No Drive sync.</p>
+<!-- preview links -->
+</article>
+"""
+            html=html.replace("</section>",card+"</section>")
+        link=f'<a href="{name}" data-updates="auto" aria-labelledby="{ident} trialBadge" id="{ident}"><span>{title}</span><span>v{v}</span></a>'
+        html=html.replace(marker,link+"\n"+marker)
+    else:
+        require('id="add3"' not in html,"Unexpected release page")
+        html=html.replace("</section>",CARDS[product].format(name=name,version=v)+"</section>")
     feed=json.loads(Path("updates.json").read_text())
     feed["addons"][guid]={"updates":[dict(version=v,update_link=SITE+name,update_hash=digest(data),
         applications={"gecko":{"strict_min_version":"142.0"}})]}
@@ -234,8 +264,10 @@ def stage(product,v,data):
     oldname=item["update_link"].split("/")[-1]
     require(not Path(name).exists(),"Existing release")
     html=Path("index.html").read_text()
-    require(html.count(oldname)==1 and html.count(">v"+old+"<")==1,"Unexpected release page")
-    html=html.replace(">v"+old+"<",">v"+v+"<")
+    require(html.count(oldname)==1,"Unexpected release page")
+    pattern='(href="'+re.escape(oldname)+'"[^\\n]*?>v)'+re.escape(old)+'<'
+    html,count=re.subn(pattern,lambda match:match[1]+v+'<',html)
+    require(count==1,"Missing version on install button")
     html,count=re.subn('href="'+re.escape(oldname)+'"(?: data-updates="auto")?', 'href="'+name+'" data-updates="auto"',html)
     require(count==1,"Missing install button")
     feed=json.loads(Path("updates.json").read_text())
@@ -250,9 +282,9 @@ if __name__=="__main__":
         for key in ADDONS:check(key)
     elif sys.argv[1]=="release":
         selected=sys.argv[2]
-        require(selected in (*ADDONS,"both"),"Unknown product")
+        require(selected in (*ADDONS,"both","previews"),"Unknown product")
         # "both" keeps its original meaning: Project Dock and Project Tab Opener
-        selected=["dock","opener"] if selected=="both" else [selected]
+        selected=["dock","opener"] if selected=="both" else list(PREVIEWS) if selected=="previews" else [selected]
         for key in selected:candidate(key)
         for key in selected:
             result=sign(key)
