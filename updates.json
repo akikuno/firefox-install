@@ -41,6 +41,34 @@
           }
         }
       ]
+    },
+    "preview-dock@akikuno.github.io": {
+      "updates": [
+        {
+          "version": "1.8.0",
+          "update_link": "https://akikuno.github.io/firefox-install/project-dock-preview-1.8.0.xpi",
+          "update_hash": "sha256:4ced7ba22f8094ff2a733d73305aac7bb3004dada01129249090762aea9d5902",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
+    },
+    "preview-tab-opener@akikuno.github.io": {
+      "updates": [
+        {
+          "version": "1.6.0",
+          "update_link": "https://akikuno.github.io/firefox-install/project-tab-opener-preview-1.6.0.xpi",
+          "update_hash": "sha256:73dd2bf08283bf169604f2a25952b9d29f74880cc7c26e4ecd0c06a38bca4d75",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
