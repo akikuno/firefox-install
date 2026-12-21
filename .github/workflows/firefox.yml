@@ -1,0 +1,29 @@
+name: Firefox releases
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Mozilla operation
+        type: choice
+        options: [check]
+        default: check
+permissions:
+  contents: read
+concurrency:
+  group: mozilla-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'check'
+    environment: mozilla-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify access to both unlisted add-ons
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: python3 -I .github/amo.py check
