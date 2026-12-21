@@ -73,9 +73,9 @@
     "warm-tab@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.2.0",
-          "update_link": "https://akikuno.github.io/firefox-install/warm-tab-1.2.0.xpi",
-          "update_hash": "sha256:11526ba195c7ab99a5f9c6b0155fa1d491e4b8de4c4350636bc11d0dbe84fa80",
+          "version": "1.2.1",
+          "update_link": "https://akikuno.github.io/firefox-install/warm-tab-1.2.1.xpi",
+          "update_hash": "sha256:24f4ab5c5efeaa4a667eff0cab1de140e44a65b45bf0ffe8fea8cfa7e4ec74ae",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
