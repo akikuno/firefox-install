@@ -103,7 +103,122 @@ def check(product):
     require(digest(data)==now["update_hash"], "Current XPI differs from AMO")
     print(product,"Mozilla download matches published XPI")
 
-if __name__=="__main__":
-    require(sys.argv[1]=="check","Unknown mode")
-    for product in ADDONS:
+def version(s):
+    require(re.fullmatch(r"[0-9]+(?:[.][0-9]+){1,3}",s),"Invalid version")
+    return tuple(map(int,s.split(".")))
+
+def post(url,fields):
+    boundary=secrets.token_hex(24)
+    body=bytearray()
+    for name,value in fields.items():
+        part=f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'
+        if isinstance(value,bytes):
+            part+=f'; filename="{name}.zip"\r\nContent-Type: application/zip'
+        else:
+            value=value.encode()
+        body+=(part+"\r\n\r\n").encode()+value+b"\r\n"
+    return fetch(url,bytes(body)+f"--{boundary}--\r\n".encode(), "multipart/form-data; boundary="+boundary)
+
+def candidate(product):
+    path=Path(".github/candidates")/product
+    cfg=json.loads((path/"release.json").read_text())
+    v=cfg["version"]
+    version(v)
+    files=[]
+    for name in ("unsigned","source"):
+        data=(path/(name+".zip")).read_bytes()
+        require(hashlib.sha256(data).hexdigest()==cfg[name],"Candidate hash mismatch")
+        files.append(data)
+    g=manifest(archive(files[0]),product,v)
+    require(g.get("update_url")==SITE+"updates.json" and g["strict_min_version"]=="142.0","Update configuration mismatch")
+    require(cfg["unsigned"] in archive(files[1])["README.md"].decode(),"Source instructions mismatch")
+    require(re.fullmatch("[0-9a-f]{40}",cfg["source_commit"]),"No source commit")
+    return v,*files
+
+def sign(product):
+    v,unsigned,source=candidate(product)
+    now=current(product)
+    if v==now["version"]:
         check(product)
+        return None
+    require(version(v)>version(now["version"]),"Refusing downgrade")
+    base,items=versions(product)
+    require(all(version(r["version"])<=version(v) for r in items),"Newer version already on AMO")
+    if not any(x["version"]==v for x in items):
+        print(product,v,"uploading unlisted package",flush=True)
+        url=AMO+"/api/v5/addons/upload/"
+        upload=post(url,{"channel":"unlisted","upload":unsigned})
+        uid=upload["uuid"]
+        require(re.fullmatch(r"[\da-f-]{32,36}",uid),"Invalid upload reference")
+        for _ in range(90):
+            if upload["processed"]:break
+            time.sleep(5)
+            upload=fetch(url+uid+"/")
+        require(upload["processed"] and upload["valid"] and upload["channel"]=="unlisted","AMO validation failed or timed out")
+        post(base,{"upload":uid,"source":source})
+        print(product,v,"submitted with source",flush=True)
+    for i in range(120):
+        if i:time.sleep(20)
+        rows=fetch(base+"?filter=all_with_unlisted&page_size=50")["results"]
+        row=next((r for r in rows if r["version"]==v),None)
+        if row is None:continue
+        require(row["channel"]=="unlisted" and row["file"]["status"]!="disabled","Version unavailable or rejected")
+        if row["file"]["status"]=="public":
+            data,actual=download(product,row)
+            original=archive(unsigned)
+            if original["manifest.json"]==actual["manifest.json"]+b"\n":
+                original["manifest.json"]=actual["manifest.json"]
+            require(actual==original,"Signed package differs from reviewed build")
+            print(product,v,"approved and verified",flush=True)
+            return v,data
+    raise SystemExit("Still awaiting review. Re-run release with the same candidate to resume.")
+
+def stage(product,v,data):
+    guid,label=ADDONS[product][1:]
+    item=current(product)
+    old=item["version"]
+    require(version(v)>version(old),"Not newer")
+    name=f"{label.lower()}-{v}.xpi"
+    oldname=item["update_link"].split("/")[-1]
+    require(not Path(name).exists(),"Existing release")
+    html=Path("index.html").read_text()
+    require(html.count(oldname)==1 and html.count(">v"+old+"<")==1,"Unexpected release page")
+    html=html.replace(">v"+old+"<",">v"+v+"<")
+    html,count=re.subn('href="'+re.escape(oldname)+'"(?: data-updates="auto")?', 'href="'+name+'" data-updates="auto"',html)
+    require(count==1,"Missing install button")
+    feed=json.loads(Path("updates.json").read_text())
+    item.update(version=v,update_link=SITE+name,update_hash=digest(data))
+    feed["addons"][guid]["updates"]=[item]
+    Path(name).write_bytes(data)
+    Path("index.html").write_text(html)
+    Path("updates.json").write_text(json.dumps(feed,indent=2)+"\n")
+
+if __name__=="__main__":
+    if sys.argv[1]=="check":
+        for key in ADDONS:check(key)
+    elif sys.argv[1]=="release":
+        selected=sys.argv[2]
+        require(selected in (*ADDONS,"both"),"Unknown product")
+        selected=list(ADDONS) if selected=="both" else [selected]
+        for key in selected:candidate(key)
+        for key in selected:
+            result=sign(key)
+            if result:stage(key,*result)
+    elif sys.argv[1]=="deployed":
+        from urllib.request import urlopen
+        for i in range(40):
+            try:
+                suffix="?release="+os.environ["GITHUB_RUN_ID"]+"-"+str(i)
+                with urlopen(SITE+"updates.json"+suffix,timeout=10) as r:
+                    if json.load(r)!=json.loads(Path("updates.json").read_text()):raise ValueError()
+                with urlopen(SITE+suffix,timeout=10) as r:
+                    if r.read()!=Path("index.html").read_bytes():raise ValueError()
+                for key in ADDONS:
+                    entry=current(key)
+                    with urlopen(entry["update_link"],timeout=10) as r:
+                        if digest(r.read())!=entry["update_hash"]:raise ValueError()
+                print("Verified both live XPI downloads, page and feed")
+                break
+            except (OSError,ValueError):time.sleep(10)
+        else:raise SystemExit("Pages deployment not yet verified")
+    else:raise SystemExit("Unknown mode")

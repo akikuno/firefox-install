@@ -5,8 +5,15 @@ on:
       action:
         description: Mozilla operation
         type: choice
-        options: [check]
+        options: [check, release]
         default: check
+      product:
+        type: choice
+        options: [both, dock, opener]
+        default: both
+      expected:
+        description: Exact reviewed main commit (release only)
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -27,3 +34,42 @@ jobs:
           WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
         run: python3 -I .github/amo.py check
+  release:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'release' && inputs.expected == github.sha
+    environment: mozilla-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check branch and packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          git diff --exit-code
+        # Credentials are used only by the reviewed AMO client.
+      - name: Sign or resume unlisted Firefox releases
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+          PRODUCT: ${{ inputs.product }}
+        run: python3 -I .github/amo.py release "$PRODUCT"
+      - name: Publish verified XPI files, links and update hashes together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html updates.json project-*.xpi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish verified Mozilla-signed Firefox releases'
+            gh auth setup-git
+            git push origin HEAD:main
+          fi
+          gh api --method POST repos/$GITHUB_REPOSITORY/pages/builds --silent || echo "Checking whether Pages deployed automatically"
+          python3 -I .github/amo.py deployed
