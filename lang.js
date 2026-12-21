@@ -43,11 +43,26 @@ const messages = {
     '무료 · Mozilla 서명 완료'
   ]
 };
+const updates = {
+  en: ['Automatic updates', 'Manual updates', 'To upgrade from an earlier manual version, add the extension here once without removing it. Keep automatic updates enabled in Firefox and reload open ChatGPT tabs.', 'Tab Opener keeps up to 20 diagnostic entries per session without URL paths or project or chat IDs.'],
+  ja: ['自動更新対応', '手動更新', '手動更新の旧版からは、削除せずにこのページで一度だけ追加してください。Firefox の自動更新を有効にし、開いている ChatGPT タブを再読み込みしてください。', 'Tab Opener の診断履歴はセッション中に最大20件保存されます。URL パス、プロジェクト ID、会話 ID は記録しません。'],
+  'zh-Hans': ['支持自动更新', '手动更新', '从手动更新版升级时，请在此添加一次，无需卸载。请启用 Firefox 自动更新并重新加载 ChatGPT 标签页。', 'Tab Opener 每次会话最多保留 20 条诊断记录，不记录网址路径、项目 ID 或对话 ID。'],
+  'zh-Hant': ['支援自動更新', '手動更新', '從手動更新版升級時，請在此新增一次，不必移除。請啟用 Firefox 自動更新並重新載入 ChatGPT 分頁。', 'Tab Opener 每次工作階段最多保留 20 筆診斷紀錄，不記錄網址路徑、專案 ID 或對話 ID。'],
+  ko: ['자동 업데이트 지원', '수동 업데이트', '수동 업데이트 버전에서 업그레이드할 때는 삭제하지 말고 여기에서 한 번 추가하세요. Firefox 자동 업데이트를 켜고 ChatGPT 탭을 새로고침하세요.', 'Tab Opener는 세션당 진단 기록을 최대 20개 보관하며 URL 경로, 프로젝트 ID 및 대화 ID를 기록하지 않습니다.']
+};
 function render(lang) {
   document.documentElement.lang = lang;
   byId('language').value = lang;
   ids.forEach((id,i) => { byId(id).textContent = messages[lang][i]; });
   byId('add2').textContent = byId('add1').textContent;
+  const labels = updates[lang];
+  const automatic = ['add1','add2'].map(id => byId(id).dataset.updates === 'auto');
+  ['dock','opener'].forEach((id,i) => {
+    const line = byId(id).nextElementSibling;
+    line.textContent = line.textContent.split(' · ').slice(0,2).join(' · ') + ' · ' + labels[automatic[i] ? 0 : 1];
+  });
+  if (automatic.some(Boolean)) byId('note').textContent = labels[2];
+  if (automatic[1]) byId('privacy').textContent = labels[3];
   document.title = byId('title').textContent + ' · akikuno';
 }
 const locale = new Intl.Locale(navigator.language);
