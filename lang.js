@@ -1,7 +1,7 @@
-const ids = ['title','intro','organize','tabs','note','privacy','free'];
+const ids = ['title','intro','organize','tabs','note','privacy','free','guardText'];
 const byId = id => document.getElementById(id);
 const messages = {
-  en: ids.map(id => byId(id).textContent),
+  en: ids.map(id => byId(id)?.textContent ?? ''),
   ja: [
     'Chrome・Firefox 用 ChatGPT 拡張機能',
     '使いたいブラウザでこのページを開き、拡張機能を選んでください。両方を一緒に使えます。',
@@ -9,7 +9,8 @@ const messages = {
     'Ctrl＋クリック（Mac は ⌘＋クリック）で、今の画面を残したまま、プロジェクトやチャットを別のタブで開けます。',
     '追加後は ChatGPT のタブを再読み込みしてください。Firefox で「手動更新」と表示される場合は、旧版を削除せずにこのページから追加し直してください。',
     'Tab Opener の診断履歴はセッション中に最大20件保存されます。URL パス、プロジェクト ID、会話 ID は記録しません。',
-    '無料 · Firefox 版は Mozilla 署名済み'
+    '無料 · Firefox 版は Mozilla 署名済み',
+    'ChatGPT、Claude、Gemini などの AI チャットでの誤送信を防ぎます。Enter で改行し、Ctrl＋Enter（Mac は ⌘＋Enter）で送信します。'
   ],
   'zh-Hans': [
     '适用于 Chrome 和 Firefox 的 ChatGPT 扩展',
@@ -18,7 +19,8 @@ const messages = {
     '按住 Ctrl（Mac 上为 ⌘）并点击，在新标签页打开项目或聊天，保留当前页面。',
     '安装后请重新加载 ChatGPT 标签页。标注为手动更新的 Firefox 扩展可在此重新添加，无需卸载。',
     'Tab Opener 每次会话最多保留 20 条诊断记录，不记录网址路径、项目 ID 或对话 ID。',
-    '免费 · Firefox 版已由 Mozilla 签名'
+    '免费 · Firefox 版已由 Mozilla 签名',
+    '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中误发送。按 Enter 换行，按 Ctrl＋Enter（Mac 上为 ⌘＋Enter）发送。'
   ],
   'zh-Hant': [
     '適用於 Chrome 和 Firefox 的 ChatGPT 擴充功能',
@@ -27,7 +29,8 @@ const messages = {
     '按住 Ctrl（Mac 上為 ⌘）並點擊，在新分頁開啟專案或對話，保留目前的頁面。',
     '安裝後請重新載入 ChatGPT 分頁。標示為手動更新的 Firefox 擴充功能可在此重新新增，無須移除。',
     'Tab Opener 每次工作階段最多保留 20 筆診斷紀錄，不記錄網址路徑、專案 ID 或對話 ID。',
-    '免費 · Firefox 版已由 Mozilla 簽署'
+    '免費 · Firefox 版已由 Mozilla 簽署',
+    '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中誤送訊息。按 Enter 換行，按 Ctrl＋Enter（Mac 上為 ⌘＋Enter）送出。'
   ],
   ko: [
     'Chrome 및 Firefox용 ChatGPT 확장 프로그램',
@@ -36,7 +39,8 @@ const messages = {
     'Ctrl 키(Mac에서는 ⌘)를 누른 채 클릭하면 현재 화면을 유지하면서 프로젝트나 채팅을 새 탭에서 열 수 있습니다.',
     '설치 후 ChatGPT 탭을 새로고침하세요. 수동 업데이트로 표시된 Firefox 확장 프로그램은 삭제하지 않고 여기에서 다시 추가하세요.',
     'Tab Opener는 세션당 진단 기록을 최대 20개 보관하며 URL 경로, 프로젝트 ID 및 대화 ID를 기록하지 않습니다.',
-    '무료 · Firefox 버전은 Mozilla 서명 완료'
+    '무료 · Firefox 버전은 Mozilla 서명 완료',
+    'ChatGPT, Claude, Gemini 등 AI 채팅에서 실수로 전송하는 것을 막아 줍니다. Enter로 줄을 바꾸고 Ctrl+Enter(Mac에서는 ⌘+Enter)로 전송합니다.'
   ]
 };
 const updates = {
@@ -49,10 +53,11 @@ const updates = {
 function render(lang) {
   document.documentElement.lang = lang;
   byId('language').value = lang;
-  ids.forEach((id,i) => { byId(id).textContent = messages[lang][i]; });
+  ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
   const labels = updates[lang];
-  ['add1','add2'].forEach(id => {
+  ['add1','add2','add3'].forEach(id => {
     const link = byId(id);
+    if (!link) return;
     const mode = link.dataset.updates === 'auto' ? labels[0] : labels[1];
     const version = link.lastElementChild.textContent.split(' · ')[0];
     link.lastElementChild.textContent = version + ' · ' + mode;

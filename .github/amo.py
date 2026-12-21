@@ -1,4 +1,4 @@
-"""Release only the two specified self-distributed Firefox add-ons."""
+"""Release only the specified self-distributed Firefox add-ons."""
 import base64, hashlib, hmac, io, json, os, re, secrets, sys, time, zipfile
 from pathlib import Path
 from urllib.error import HTTPError
@@ -8,6 +8,20 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 ADDONS = {
     "dock": ("3175147", "project-dock-for-chatgpt@akikuno.github.io", "Project-Dock"),
     "opener": ("3175146", "project-tab-opener@akikuno.github.io", "Project-Tab-Opener"),
+    # Created by its first unlisted upload; the API accepts the GUID in place of the number.
+    "guard": (None, "enter-guard@akikuno.github.io", "Enter-Guard"),
+}
+# Plain, unminified packages: the reviewed unsigned ZIP is the source.
+NO_SOURCE = {"guard"}
+# Install card added to index.html by the first release (see lang.js for translations).
+CARDS = {
+    "guard": """<article>
+<img src="enter-guard.png" alt="">
+<h2 id="guard">Enter Guard for AI Chat</h2>
+<p id="guardText">Prevent accidental sends in ChatGPT, Claude, Gemini and other AI chats. Enter adds a line break and Ctrl + Enter (⌘ + Enter on Mac) sends.</p>
+<a href="{name}" data-updates="auto" aria-labelledby="add3 guard" id="add3"><span>Firefox</span><span>v{version}</span></a>
+</article>
+""",
 }
 AMO = "https://addons.mozilla.org"
 SITE = "https://akikuno.github.io/firefox-install/"
@@ -31,7 +45,7 @@ def jwt():
     token = b64(b'{"alg":"HS256","typ":"JWT"}') + b"." + b64(json.dumps(claims).encode())
     return (token+b"."+b64(hmac.digest(secret.encode(), token, "sha256"))).decode()
 
-def fetch(url, body=None, mime=None, download=False):
+def fetch(url, body=None, mime=None, download=False, missing=False):
     for _ in range(4):
         u = urlsplit(url)
         require(u.scheme=="https" and u.netloc in ("addons.mozilla.org","addons.cdn.mozilla.net"), "Unexpected download host")
@@ -49,13 +63,19 @@ def fetch(url, body=None, mime=None, download=False):
             if download and exc.code in (301,302,303,307,308):
                 url=urljoin(url,exc.headers["Location"])
                 continue
+            if missing and exc.code==404:
+                return None
             raise SystemExit(f"Mozilla HTTP {exc.code}. No response body logged.") from None
     raise SystemExit("Too many redirects")
 
-def versions(product):
+def versions(product, new=False):
     number,guid,label=ADDONS[product]
-    base=AMO+"/api/v5/addons/addon/"+number+"/versions/"
-    items=fetch(base+"?filter=all_with_unlisted&page_size=50")["results"]
+    base=AMO+"/api/v5/addons/addon/"+(number or guid)+"/versions/"
+    found=fetch(base+"?filter=all_with_unlisted&page_size=50",missing=new)
+    if found is None:
+        print(label,"not on AMO yet",flush=True)
+        return base,[]
+    items=found["results"]
     require(items and all(x.get("channel")=="unlisted" for x in items), "Expected unlisted versions only")
     require(all(re.fullmatch(r"[0-9]+(?:[.][0-9]+){1,3}", x["version"]) for x in items),"Unexpected version")
     print(label, "authenticated, unlisted versions:",len(items), "latest:",items[0]["version"],"status:",items[0]["file"]["status"],flush=True)
@@ -90,14 +110,20 @@ def download(product, row):
     return data,{n:b for n,b in files.items() if n not in sig}
 
 def current(product):
-    entry=json.loads(Path("updates.json").read_text())["addons"][ADDONS[product][1]]["updates"][-1]
+    addon=json.loads(Path("updates.json").read_text())["addons"].get(ADDONS[product][1])
+    if addon is None:
+        return None
+    entry=addon["updates"][-1]
     name=ADDONS[product][2].lower()+"-"+entry["version"]+".xpi"
     require(entry["update_link"]==SITE+name and digest(Path(name).read_bytes())==entry["update_hash"],"Current release mismatch")
     return entry
 
 def check(product):
-    base,items=versions(product)
     now=current(product)
+    if now is None:
+        print(product,"has no published release yet")
+        return
+    base,items=versions(product)
     row=next(x for x in items if x["version"]==now["version"])
     data,_=download(product,row)
     require(digest(data)==now["update_hash"], "Current XPI differs from AMO")
@@ -125,12 +151,14 @@ def candidate(product):
     v=cfg["version"]
     version(v)
     files=[]
-    for name in ("unsigned","source"):
+    for name in ("unsigned",) if product in NO_SOURCE else ("unsigned","source"):
         data=(path/(name+".zip")).read_bytes()
         require(hashlib.sha256(data).hexdigest()==cfg[name],"Candidate hash mismatch")
         files.append(data)
     g=manifest(archive(files[0]),product,v)
     require(g.get("update_url")==SITE+"updates.json" and g["strict_min_version"]=="142.0","Update configuration mismatch")
+    if product in NO_SOURCE:
+        return v,files[0],None
     require(cfg["unsigned"] in archive(files[1])["README.md"].decode(),"Source instructions mismatch")
     require(re.fullmatch("[0-9a-f]{40}",cfg["source_commit"]),"No source commit")
     return v,*files
@@ -138,11 +166,11 @@ def candidate(product):
 def sign(product):
     v,unsigned,source=candidate(product)
     now=current(product)
-    if v==now["version"]:
+    if now and v==now["version"]:
         check(product)
         return None
-    require(version(v)>version(now["version"]),"Refusing downgrade")
-    base,items=versions(product)
+    require(now is None or version(v)>version(now["version"]),"Refusing downgrade")
+    base,items=versions(product,new=now is None)
     require(all(version(r["version"])<=version(v) for r in items),"Newer version already on AMO")
     if not any(x["version"]==v for x in items):
         print(product,v,"uploading unlisted package",flush=True)
@@ -155,8 +183,16 @@ def sign(product):
             time.sleep(5)
             upload=fetch(url+uid+"/")
         require(upload["processed"] and upload["valid"] and upload["channel"]=="unlisted","AMO validation failed or timed out")
-        post(base,{"upload":uid,"source":source})
-        print(product,v,"submitted with source",flush=True)
+        if now is None and not items:
+            created=fetch(AMO+"/api/v5/addons/addon/",json.dumps({"version":{"upload":uid}}).encode(),"application/json")
+            require(created.get("guid")==ADDONS[product][1],"Unexpected add-on created")
+            print(product,v,"created as AMO add-on",created["id"],flush=True)
+        elif source is None:
+            post(base,{"upload":uid})
+            print(product,v,"submitted",flush=True)
+        else:
+            post(base,{"upload":uid,"source":source})
+            print(product,v,"submitted with source",flush=True)
     for i in range(120):
         if i:time.sleep(20)
         rows=fetch(base+"?filter=all_with_unlisted&page_size=50")["results"]
@@ -173,9 +209,25 @@ def sign(product):
             return v,data
     raise SystemExit("Still awaiting review. Re-run release with the same candidate to resume.")
 
+def first_stage(product,v,data):
+    guid,label=ADDONS[product][1:]
+    name=f"{label.lower()}-{v}.xpi"
+    require(not Path(name).exists(),"Existing release")
+    html=Path("index.html").read_text(encoding="utf8")
+    require(html.count("</section>")==1 and 'id="add3"' not in html,"Unexpected release page")
+    html=html.replace("</section>",CARDS[product].format(name=name,version=v)+"</section>")
+    feed=json.loads(Path("updates.json").read_text())
+    feed["addons"][guid]={"updates":[dict(version=v,update_link=SITE+name,update_hash=digest(data),
+        applications={"gecko":{"strict_min_version":"142.0"}})]}
+    Path(name).write_bytes(data)
+    Path("index.html").write_text(html,encoding="utf8",newline="\n")
+    Path("updates.json").write_text(json.dumps(feed,indent=2)+"\n",encoding="utf8",newline="\n")
+
 def stage(product,v,data):
     guid,label=ADDONS[product][1:]
     item=current(product)
+    if item is None:
+        return first_stage(product,v,data)
     old=item["version"]
     require(version(v)>version(old),"Not newer")
     name=f"{label.lower()}-{v}.xpi"
@@ -199,7 +251,8 @@ if __name__=="__main__":
     elif sys.argv[1]=="release":
         selected=sys.argv[2]
         require(selected in (*ADDONS,"both"),"Unknown product")
-        selected=list(ADDONS) if selected=="both" else [selected]
+        # "both" keeps its original meaning: Project Dock and Project Tab Opener
+        selected=["dock","opener"] if selected=="both" else [selected]
         for key in selected:candidate(key)
         for key in selected:
             result=sign(key)
@@ -215,9 +268,10 @@ if __name__=="__main__":
                     if r.read()!=Path("index.html").read_bytes():raise ValueError()
                 for key in ADDONS:
                     entry=current(key)
+                    if entry is None:continue
                     with urlopen(entry["update_link"],timeout=10) as r:
                         if digest(r.read())!=entry["update_hash"]:raise ValueError()
-                print("Verified both live XPI downloads, page and feed")
+                print("Verified live XPI downloads, page and feed")
                 break
             except (OSError,ValueError):time.sleep(10)
         else:raise SystemExit("Pages deployment not yet verified")

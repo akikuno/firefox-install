@@ -9,7 +9,7 @@ on:
         default: check
       product:
         type: choice
-        options: [both, dock, opener]
+        options: [both, dock, opener, guard]
         default: both
       expected:
         description: Exact reviewed main commit (release only)
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Verify access to both unlisted add-ons
+      - name: Verify access to the unlisted add-ons
         env:
           WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
@@ -65,7 +65,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- index.html updates.json project-*.xpi
+          git add -- index.html updates.json '*.xpi'
           if ! git diff --cached --quiet; then
             git commit -m 'Publish verified Mozilla-signed Firefox releases'
             gh auth setup-git
