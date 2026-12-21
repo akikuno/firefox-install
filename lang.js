@@ -62,6 +62,13 @@ const trials = {
   ko: ['Firefox · 시험판','ChatGPT 버전과 함께 사용할 수 있습니다. 확장 프로그램 메뉴에서 사이트를 허용하고 새로고침하세요. 설정은 이 기기에만 저장되며 Drive와 동기화되지 않습니다.']
 };
 function render(lang) {
+  const choice = byId('dockChoice');
+  if (choice) choice.textContent = ({
+    ja: 'どちらか一方を選んでください。設定は別々です。Claude と Gemini は許可したサイトのみで動作し、設定は端末内に保存します。',
+    'zh-Hans': '请选择一个版本。设置独立。Claude 和 Gemini 仅在授权后启用，设置只保存在本机。',
+    'zh-Hant': '請選擇一個版本。設定獨立。Claude 和 Gemini 僅在授權後啟用，設定只儲存在本機。',
+    ko: '한 버전만 선택하세요. 설정은 별개입니다. Claude와 Gemini는 허용한 경우만 작동하며 설정은 기기에만 저장됩니다.'
+  })[lang] || 'Choose one edition. Settings are separate. Claude and Gemini are optional and local only.';
   if (byId('trialBadge')) {
     byId('trialBadge').textContent = trials[lang][0];
     byId('trialText').textContent = trials[lang][1];

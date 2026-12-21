@@ -9,13 +9,21 @@ def prepare(folder,product,v):
     num,guid,label=ADDONS[product]
     require(version(v)>version(current(product)["version"]),"Version must increase")
     prefix=f"{label}-{v}-Firefox"
-    unsigned=(folder/(prefix+"-unsigned.zip")).read_bytes()
+    if product=="dock":
+        unsigned=(folder/f"Project-Dock-ChatGPT-{v}-Firefox-unsigned.zip").read_bytes()
+        multi=(folder/f"Project-Dock-Multi-{v}-Firefox-unsigned.zip").read_bytes()
+        manifest(archive(multi),"dock-preview",v)
+        require(version(v)>version(current("dock-preview")["version"]),"Multi version must increase")
+    else:
+        unsigned=(folder/(prefix+"-unsigned.zip")).read_bytes()
     src=(folder/(prefix+"-source.zip")).read_bytes()
     g=manifest(archive(unsigned),product,v)
     require(g.get("update_url")==SITE+"updates.json","Missing update URL")
     files=archive(src)
     require({"README.md","build.py","Firefox/manifest.json"}<=files.keys(),"Incomplete review source")
     require(hashlib.sha256(unsigned).hexdigest() in files["README.md"].decode(),"Build hash missing")
+    if product=="dock":
+        require(hashlib.sha256(multi).hexdigest() in files["README.md"].decode(),"Missing Multi hash")
     repo="akikuno/"+label+"-for-ChatGPT"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         run("git","clone","--depth","1","--branch","main","https://github.com/"+repo+".git",tmp)
@@ -37,6 +45,13 @@ def prepare(folder,product,v):
         (path/name).write_bytes(data)
     (path/"release.json").write_text(json.dumps(dict(version=v,source_commit=sha,
         unsigned=hashlib.sha256(unsigned).hexdigest(),source=hashlib.sha256(src).hexdigest()),indent=2)+"\n")
+    if product=="dock":
+        twin=path.parent/"dock-preview"
+        (twin/"unsigned.zip").write_bytes(multi)
+        (twin/"source.zip").write_bytes(src)
+        cfg=json.loads((path/"release.json").read_text())
+        cfg["unsigned"]=hashlib.sha256(multi).hexdigest()
+        (twin/"release.json").write_text(json.dumps(cfg,indent=2)+"\n")
     print(product,v,"source",sha)
 
 if __name__=="__main__":

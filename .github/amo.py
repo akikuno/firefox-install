@@ -19,7 +19,7 @@ PREVIEWS = {
 }
 for key, (_,label,guid) in PREVIEWS.items():
     ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
-NO_SOURCE = {"guard", "warmtab", *PREVIEWS}
+NO_SOURCE = {"guard", "warmtab", "opener-preview"}
 # Install card added to index.html by the first release (see lang.js for translations), and the id of its link.
 CARD_IDS = {"guard": "add3", "warmtab": "add4"}
 CARDS = {
@@ -172,7 +172,21 @@ def candidate(product):
         files.append(data)
     g=manifest(archive(files[0]),product,v)
     require(g.get("update_url")==SITE+"updates.json" and g["strict_min_version"]=="142.0","Update configuration mismatch")
-    if product in PREVIEWS:
+    if product=="dock-preview":
+        original,base,src=candidate("dock")
+        require(v==original and files[1]==src,"Dock versions or sources differ")
+        a,b=archive(base),archive(files[0])
+        single=json.loads(a.pop("manifest.json"))
+        multi=json.loads(b.pop("manifest.json"))
+        single["name"]=single["action"]["default_title"]="Project Dock for ChatGPT, Claude & Gemini"
+        single["browser_specific_settings"]["gecko"]["id"]=ADDONS[product][1]
+        single["permissions"].append("scripting")
+        single["optional_host_permissions"]+=["https://claude.ai/*","https://gemini.google.com/*"]
+        scripts=single["background"]["scripts"]
+        scripts.insert(scripts.index("sync.js"),"ai-worker.js")
+        require(single==multi and set(b)-set(a)=={"ai-worker.js","ai-popup.js","ai-dock.js","ai-dock.css"}
+                and all(b.get(k)==x for k,x in a.items()),"ChatGPT or permission drift")
+    elif product in PREVIEWS:
         m=json.loads(archive(files[0])["manifest.json"])
         require(m["name"]==PREVIEWS[product][1]+" Preview" and not m.get("content_scripts") and
                 not m.get("host_permissions") and set(m["optional_host_permissions"])==
@@ -279,6 +293,15 @@ def stage(product,v,data):
     require(count==1,"Missing version on install button")
     html,count=re.subn('href="'+re.escape(oldname)+'"(?: data-updates="auto")?', 'href="'+name+'" data-updates="auto"',html)
     require(count==1,"Missing install button")
+    if product=="dock-preview" and 'id="dockChoice"' not in html:
+        lines=html.splitlines()
+        link=next(x for x in lines if 'id="trialDock"' in x)
+        lines.remove(link)
+        i=next(i for i,x in enumerate(lines) if 'id="add1"' in x)
+        lines[i]=lines[i].replace('<span>Firefox</span>','<span>Firefox · ChatGPT</span>')
+        lines.insert(i+1,link.replace("trialDock trialBadge","trialDock dock").replace("<span>Project Dock</span>","<span>Firefox · ChatGPT + Claude + Gemini</span>"))
+        lines.insert(i+2,'<small id="dockChoice">Choose one edition. Settings are separate. Claude and Gemini are optional and local only.</small>')
+        html=("\n".join(lines)+"\n").replace("lang.js?v=6","lang.js?v=7")
     feed=json.loads(Path("updates.json").read_text())
     item.update(version=v,update_link=SITE+name,update_hash=digest(data))
     feed["addons"][guid]["updates"]=[item]
@@ -294,6 +317,8 @@ if __name__=="__main__":
         require(selected in (*ADDONS,"both","previews"),"Unknown product")
         # "both" keeps its original meaning: Project Dock and Project Tab Opener
         selected=["dock","opener"] if selected=="both" else list(PREVIEWS) if selected=="previews" else [selected]
+        if "dock" in selected or "dock-preview" in selected:
+            selected=["dock","dock-preview"]+[k for k in selected if k not in ("dock","dock-preview")]
         for key in selected:candidate(key)
         for key in selected:
             result=sign(key)
