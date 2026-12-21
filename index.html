@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>ChatGPT extensions for Firefox · akikuno</title>
+<title>ChatGPT extensions for Chrome and Firefox · akikuno</title>
 <link rel="icon" href="dock.png">
 <style>
 *{box-sizing:border-box}
@@ -25,14 +25,17 @@ h2{font-size:24px;margin:18px 0 0;line-height:1.35;letter-spacing:-.025em}
 small,footer{font-size:14px;color:#626a81}
 article p{margin:18px 0 26px;flex:1}
 a{display:flex;align-items:center;justify-content:center;gap:10px;background:#5236c8;color:white;text-decoration:none;font-weight:650;padding:12px;border-radius:11px}
-a:before{content:"+";font-size:23px;line-height:1;font-weight:400}
+a{justify-content:space-between;padding:12px 16px;flex-wrap:wrap}
+a span:last-child{font-size:13px;font-weight:500}
+.chrome{background:#eff3ff;color:#214ea3;margin-bottom:10px}
+.chrome:hover{background:#dce6ff}
 a:hover{background:#38249d}
 :focus-visible{outline:3px solid #006da9;outline-offset:4px}
 aside{font-size:14px;line-height:1.8}
 footer{border-top:1px solid #dadde9;margin-top:30px;padding:18px 0}
 @media(max-width:690px){section{grid-template-columns:1fr;gap:14px;margin-top:20px}main{padding:18px 0}h1{margin-top:24px}img{width:48px;height:48px}article p{margin:10px 0 16px}}
 </style>
-<script src="lang.js" defer></script>
+<script src="lang.js?v=2" defer></script>
 </head>
 <body>
 <main>
@@ -41,23 +44,25 @@ footer{border-top:1px solid #dadde9;margin-top:30px;padding:18px 0}
 <option value="en">English</option><option value="ja">日本語</option>
 <option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="ko">한국어</option>
 </select></header>
-<h1 id="title">ChatGPT extensions for Firefox</h1>
-<p id="intro">Open this page in Firefox for desktop. Choose one or both extensions and confirm each installation in Firefox.</p>
+<h1 id="title">ChatGPT extensions for Chrome and Firefox</h1>
+<p id="intro">Open this page in the desktop browser you want to use. You can install either extension or both.</p>
 <section>
 <article>
 <img src="dock.png" alt="">
-<h2 id="dock">Project Dock</h2><small>for ChatGPT · v1.6.0</small>
+<h2 id="dock">Project Dock</h2>
 <p id="organize">Organize projects into folders, star favorites and pin important chats in the sidebar.</p>
-<a href="project-dock-1.6.0.xpi" aria-labelledby="add1 dock" id="add1">Add to Firefox</a>
+<a class="chrome" href="https://chromewebstore.google.com/detail/cdlglmkhjmakblinbiaomgbmmflemkij" aria-labelledby="chrome1 dock" id="chrome1"><span>Chrome</span><span>Chrome Web Store ↗</span></a>
+<a href="project-dock-1.7.0.xpi" aria-labelledby="add1 dock" id="add1"><span>Firefox</span><span>v1.7.0</span></a>
 </article>
 <article>
 <img src="opener.png" alt="">
-<h2 id="opener">Project Tab Opener</h2><small>for ChatGPT · v1.5.0.3</small>
+<h2 id="opener">Project Tab Opener</h2>
 <p id="tabs">Open a project or chat in a new tab with Ctrl + click (⌘ + click on Mac) and keep your place.</p>
-<a href="project-tab-opener-1.5.0.3.xpi" aria-labelledby="add2 opener" id="add2">Add to Firefox</a>
+<a class="chrome" href="https://chromewebstore.google.com/detail/mgmecepkhnpnhmbpkggndphnpmifcmol" aria-labelledby="chrome2 opener" id="chrome2"><span>Chrome</span><span>Chrome Web Store ↗</span></a>
+<a href="project-tab-opener-1.5.0.4.xpi" data-logs="private" aria-labelledby="add2 opener" id="add2"><span>Firefox</span><span>v1.5.0.4</span></a>
 </article>
 </section>
-<aside><p id="note">After installation, reload any open ChatGPT tabs. To check for updates, revisit this page and compare versions.</p>
-<p id="privacy">Tab Opener diagnostics retain up to 20 entries in this browser session. They can include project and chat URL paths.</p></aside>
-<footer><span>Firefox 142+ · Desktop</span><span id="free">Free · Signed by Mozilla</span></footer>
+<aside><p id="note">After installation, reload open ChatGPT tabs. To update Firefox extensions marked for manual updates, add them again here without uninstalling them.</p>
+<p id="privacy">Tab Opener keeps up to 20 diagnostic entries per session without URL paths or project or chat IDs.</p></aside>
+<footer><span>Desktop · Chrome / Firefox 142+</span><span id="free">Free · Firefox packages signed by Mozilla</span></footer>
 </main></body></html>
