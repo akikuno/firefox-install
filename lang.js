@@ -1,4 +1,4 @@
-const ids = ['title','intro','organize','tabs','note','privacy','free','guardText','warmText'];
+const ids = ['title','intro','organize','tabs','note','privacy','free','guardText','warmText','tileText'];
 const byId = id => document.getElementById(id);
 const messages = {
   en: ids.map(id => byId(id)?.textContent ?? ''),
@@ -11,7 +11,8 @@ const messages = {
     'Tab Opener の診断履歴はセッション中に最大20件保存されます。URL パス、プロジェクト ID、会話 ID は記録しません。',
     '無料 · Firefox 版は Mozilla 署名済み',
     'ChatGPT、Claude、Gemini などの AI チャットでの誤送信を防ぎます。Enter で改行し、Ctrl＋Enter（Mac は ⌘＋Enter）で送信します。',
-    '開いているChatGPTやClaudeのタブを使い回し、ページの読み込みを待たずに新しいチャットを始められます。読み込み時間の記録（任意）はブラウザ内にだけ保存されます。'
+    '開いているChatGPTやClaudeのタブを使い回し、ページの読み込みを待たずに新しいチャットを始められます。読み込み時間の記録（任意）はブラウザ内にだけ保存されます。',
+    'Firefoxの新しいタブとホームに、サイトのアイコンをグループごとに並べます。サイトはワンクリックで、グループはまとめて開けます。Firefoxのブックマーク同期で、複数のPCにグループを共有することもできます（任意）。'
   ],
   'zh-Hans': [
     '适用于 Chrome 和 Firefox 的 ChatGPT 与 AI 聊天扩展',
@@ -22,7 +23,8 @@ const messages = {
     'Tab Opener 每次会话最多保留 20 条诊断记录，不记录网址路径、项目 ID 或对话 ID。',
     '免费 · Firefox 版已由 Mozilla 签名',
     '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中误发送。按 Enter 换行，按 Ctrl＋Enter（Mac 上为 ⌘＋Enter）发送。',
-    '重复使用已打开的 ChatGPT 或 Claude 标签页，无需等待页面加载即可开始新聊天。可选的加载时间记录仅保存在浏览器中。'
+    '重复使用已打开的 ChatGPT 或 Claude 标签页，无需等待页面加载即可开始新聊天。可选的加载时间记录仅保存在浏览器中。',
+    '将 Firefox 的新标签页和主页变为按组排列的网站图标。单击即可打开网站，也可一次打开整组。还可以通过 Firefox 书签同步在多台电脑之间共享分组（可选）。'
   ],
   'zh-Hant': [
     '適用於 Chrome 和 Firefox 的 ChatGPT 與 AI 聊天擴充功能',
@@ -33,7 +35,8 @@ const messages = {
     'Tab Opener 每次工作階段最多保留 20 筆診斷紀錄，不記錄網址路徑、專案 ID 或對話 ID。',
     '免費 · Firefox 版已由 Mozilla 簽署',
     '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中誤送訊息。按 Enter 換行，按 Ctrl＋Enter（Mac 上為 ⌘＋Enter）送出。',
-    '重複使用已開啟的 ChatGPT 或 Claude 分頁，不必等待頁面載入即可開始新對話。可選的載入時間紀錄只保存在瀏覽器中。'
+    '重複使用已開啟的 ChatGPT 或 Claude 分頁，不必等待頁面載入即可開始新對話。可選的載入時間紀錄只保存在瀏覽器中。',
+    '將 Firefox 的新分頁和首頁變成依群組排列的網站圖示。按一下即可開啟網站，也能一次開啟整個群組。也可透過 Firefox 書籤同步在多台電腦之間共用群組（可選）。'
   ],
   ko: [
     'Chrome 및 Firefox용 ChatGPT·AI 채팅 확장 프로그램',
@@ -44,7 +47,8 @@ const messages = {
     'Tab Opener는 세션당 진단 기록을 최대 20개 보관하며 URL 경로, 프로젝트 ID 및 대화 ID를 기록하지 않습니다.',
     '무료 · Firefox 버전은 Mozilla 서명 완료',
     'ChatGPT, Claude, Gemini 등 AI 채팅에서 실수로 전송하는 것을 막아 줍니다. Enter로 줄을 바꾸고 Ctrl+Enter(Mac에서는 ⌘+Enter)로 전송합니다.',
-    '열려 있는 ChatGPT 또는 Claude 탭을 다시 사용해 페이지 로딩을 기다리지 않고 새 채팅을 시작합니다. 선택 사항인 로딩 시간 기록은 브라우저에만 저장됩니다.'
+    '열려 있는 ChatGPT 또는 Claude 탭을 다시 사용해 페이지 로딩을 기다리지 않고 새 채팅을 시작합니다. 선택 사항인 로딩 시간 기록은 브라우저에만 저장됩니다.',
+    'Firefox의 새 탭과 홈 페이지에 사이트 아이콘을 그룹별로 배치합니다. 클릭 한 번으로 사이트를 열거나 그룹 전체를 한꺼번에 열 수 있습니다. Firefox 북마크 동기화로 여러 PC에서 그룹을 공유할 수도 있습니다(선택 사항).'
   ]
 };
 const updates = {
@@ -77,7 +81,7 @@ function render(lang) {
   byId('language').value = lang;
   ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
   const labels = updates[lang];
-  ['add1','add2','add3','add4','trialDock','trialOpener'].forEach(id => {
+  ['add1','add2','add3','add4','add5','trialDock','trialOpener'].forEach(id => {
     const link = byId(id);
     if (!link) return;
     const mode = link.dataset.updates === 'auto' ? labels[0] : labels[1];

@@ -11,6 +11,8 @@ ADDONS = {
     # Created by its first unlisted upload; the API accepts the GUID in place of the number.
     "guard": (None, "enter-guard@akikuno.github.io", "Enter-Guard"),
     "warmtab": (None, "warm-tab@akikuno.github.io", "Warm-Tab"),
+    # The ID predates self-distribution; keeping it keeps each user's local Tile Nest data.
+    "tilenest": (None, "tilenest@akikuno.local", "Tile-Nest"),
 }
 # Plain, unminified packages: the reviewed unsigned ZIP is the source.
 PREVIEWS = {
@@ -19,9 +21,9 @@ PREVIEWS = {
 }
 for key, (_,label,guid) in PREVIEWS.items():
     ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
-NO_SOURCE = {"guard", "warmtab", "opener-preview"}
+NO_SOURCE = {"guard", "warmtab", "tilenest", "opener-preview"}
 # Install card added to index.html by the first release (see lang.js for translations), and the id of its link.
-CARD_IDS = {"guard": "add3", "warmtab": "add4"}
+CARD_IDS = {"guard": "add3", "warmtab": "add4", "tilenest": "add5"}
 CARDS = {
     "guard": """<article>
 <img src="enter-guard.png" alt="">
@@ -35,6 +37,13 @@ CARDS = {
 <h2 id="warmtab">Warm Tab for ChatGPT &amp; Claude</h2>
 <p id="warmText">Reuse an open ChatGPT or Claude tab and start a new chat without waiting for the page to load. Optional load-time records stay in your browser.</p>
 <a href="{name}" data-updates="auto" aria-labelledby="add4 warmtab" id="add4"><span>Firefox</span><span>v{version}</span></a>
+</article>
+""",
+    "tilenest": """<article>
+<img src="tile-nest.png" alt="">
+<h2 id="tilenest">Tile Nest</h2>
+<p id="tileText">Turn Firefox's new tab and home page into groups of site icons. Open a site with one click or a whole group at once. Optionally share the groups between your computers with Firefox bookmark sync.</p>
+<a href="{name}" data-updates="auto" aria-labelledby="add5 tilenest" id="add5"><span>Firefox</span><span>v{version}</span></a>
 </article>
 """,
 }

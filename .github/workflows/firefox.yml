@@ -9,7 +9,7 @@ on:
         default: check
       product:
         type: choice
-        options: [both, dock, opener, guard, warmtab, previews]
+        options: [both, dock, opener, guard, warmtab, tilenest, previews]
         default: both
       expected:
         description: Exact reviewed main commit (release only)
