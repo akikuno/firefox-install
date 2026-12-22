@@ -247,7 +247,8 @@ def sign(product):
         if row["file"]["status"]=="public":
             data,actual=download(product,row)
             original=archive(unsigned)
-            if original["manifest.json"]==actual["manifest.json"]+b"\n":
+            # AMO may rewrite manifest.json's formatting (trailing newline, indentation); its JSON must still match.
+            if json.loads(original["manifest.json"])==json.loads(actual["manifest.json"]):
                 original["manifest.json"]=actual["manifest.json"]
             require(actual==original,"Signed package differs from reviewed build")
             print(product,v,"approved and verified",flush=True)
