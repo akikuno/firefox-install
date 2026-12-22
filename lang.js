@@ -12,7 +12,7 @@ const messages = {
     '無料 · Firefox 版は Mozilla 署名済み',
     'ChatGPT、Claude、Gemini などの AI チャットでの誤送信を防ぎます。Enter で改行し、Ctrl＋Enter（Mac は ⌘＋Enter）で送信します。',
     '開いているChatGPTやClaudeのタブを使い回し、ページの読み込みを待たずに新しいチャットを始められます。読み込み時間の記録（任意）はブラウザ内にだけ保存されます。',
-    'Firefoxの新しいタブとホームに、サイトのアイコンをグループごとに並べます。サイトはワンクリックで、グループはまとめて開けます。Firefoxのブックマーク同期で、複数のPCにグループを共有することもできます（任意）。'
+    'Firefoxのブックマークツールバーを、新しいタブとホームにサイトのアイコンとして並べます。フォルダーごとにグループになり、サイトはワンクリックで、グループはまとめて開けます。Firefoxのブックマーク同期を使えば、どのPCでも同じ内容になります。'
   ],
   'zh-Hans': [
     '适用于 Chrome 和 Firefox 的 ChatGPT 与 AI 聊天扩展',
@@ -24,7 +24,7 @@ const messages = {
     '免费 · Firefox 版已由 Mozilla 签名',
     '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中误发送。按 Enter 换行，按 Ctrl＋Enter（Mac 上为 ⌘＋Enter）发送。',
     '重复使用已打开的 ChatGPT 或 Claude 标签页，无需等待页面加载即可开始新聊天。可选的加载时间记录仅保存在浏览器中。',
-    '将 Firefox 的新标签页和主页变为按组排列的网站图标。单击即可打开网站，也可一次打开整组。还可以通过 Firefox 书签同步在多台电脑之间共享分组（可选）。'
+    '在 Firefox 的新标签页和主页上，以网站图标显示书签工具栏，每个文件夹为一组。单击即可打开网站，也可一次打开整组。使用 Firefox 书签同步，每台电脑都会显示相同的内容。'
   ],
   'zh-Hant': [
     '適用於 Chrome 和 Firefox 的 ChatGPT 與 AI 聊天擴充功能',
@@ -36,7 +36,7 @@ const messages = {
     '免費 · Firefox 版已由 Mozilla 簽署',
     '防止在 ChatGPT、Claude、Gemini 等 AI 聊天中誤送訊息。按 Enter 換行，按 Ctrl＋Enter（Mac 上為 ⌘＋Enter）送出。',
     '重複使用已開啟的 ChatGPT 或 Claude 分頁，不必等待頁面載入即可開始新對話。可選的載入時間紀錄只保存在瀏覽器中。',
-    '將 Firefox 的新分頁和首頁變成依群組排列的網站圖示。按一下即可開啟網站，也能一次開啟整個群組。也可透過 Firefox 書籤同步在多台電腦之間共用群組（可選）。'
+    '在 Firefox 的新分頁和首頁上，以網站圖示顯示書籤工具列，每個資料夾為一組。按一下即可開啟網站，也能一次開啟整個群組。使用 Firefox 書籤同步，每台電腦都會顯示相同的內容。'
   ],
   ko: [
     'Chrome 및 Firefox용 ChatGPT·AI 채팅 확장 프로그램',
@@ -48,7 +48,7 @@ const messages = {
     '무료 · Firefox 버전은 Mozilla 서명 완료',
     'ChatGPT, Claude, Gemini 등 AI 채팅에서 실수로 전송하는 것을 막아 줍니다. Enter로 줄을 바꾸고 Ctrl+Enter(Mac에서는 ⌘+Enter)로 전송합니다.',
     '열려 있는 ChatGPT 또는 Claude 탭을 다시 사용해 페이지 로딩을 기다리지 않고 새 채팅을 시작합니다. 선택 사항인 로딩 시간 기록은 브라우저에만 저장됩니다.',
-    'Firefox의 새 탭과 홈 페이지에 사이트 아이콘을 그룹별로 배치합니다. 클릭 한 번으로 사이트를 열거나 그룹 전체를 한꺼번에 열 수 있습니다. Firefox 북마크 동기화로 여러 PC에서 그룹을 공유할 수도 있습니다(선택 사항).'
+    'Firefox 북마크 도구 모음을 새 탭과 홈 페이지에 사이트 아이콘으로 표시하며, 폴더마다 하나의 그룹이 됩니다. 클릭 한 번으로 사이트를 열거나 그룹 전체를 한꺼번에 열 수 있습니다. Firefox 북마크 동기화를 사용하면 모든 PC에서 같은 내용이 표시됩니다.'
   ]
 };
 const updates = {

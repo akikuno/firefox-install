@@ -42,7 +42,7 @@ CARDS = {
     "tilenest": """<article>
 <img src="tile-nest.png" alt="">
 <h2 id="tilenest">Tile Nest</h2>
-<p id="tileText">Turn Firefox's new tab and home page into groups of site icons. Open a site with one click or a whole group at once. Optionally share the groups between your computers with Firefox bookmark sync.</p>
+<p id="tileText">Show your Firefox Bookmarks Toolbar as site icons on the new tab and home page, one group per folder. Open a site with one click or a whole group at once. With Firefox bookmark sync, every computer shows the same groups.</p>
 <a href="{name}" data-updates="auto" aria-labelledby="add5 tilenest" id="add5"><span>Firefox</span><span>v{version}</span></a>
 </article>
 """,
