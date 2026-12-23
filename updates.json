@@ -87,9 +87,9 @@
     "tilenest@akikuno.local": {
       "updates": [
         {
-          "version": "0.3.4",
-          "update_link": "https://akikuno.github.io/firefox-install/tile-nest-0.3.4.xpi",
-          "update_hash": "sha256:0291446dabe0939aac7a96d6f71075aa894d8a36e9400256c1150219dc715e11",
+          "version": "0.3.5",
+          "update_link": "https://akikuno.github.io/firefox-install/tile-nest-0.3.5.xpi",
+          "update_hash": "sha256:f450d7d088b8a780f72b838dd75aa84c972f68fff256f43071e896b062d4a758",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
