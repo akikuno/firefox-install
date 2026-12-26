@@ -3,9 +3,9 @@
     "project-dock-for-chatgpt@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.8.4",
-          "update_link": "https://akikuno.github.io/firefox-install/project-dock-1.8.4.xpi",
-          "update_hash": "sha256:2bca57319f794a56451fc1372a2c243c34b550ba0db8d72a9f9fcf25a3d9f9fc",
+          "version": "1.8.5",
+          "update_link": "https://akikuno.github.io/firefox-install/project-dock-1.8.5.xpi",
+          "update_hash": "sha256:41fb4eee24c2cc69176773898f226ea13f7e440c16236b0d74840eff4e4fa7f9",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
@@ -45,9 +45,9 @@
     "preview-dock@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.8.4",
-          "update_link": "https://akikuno.github.io/firefox-install/project-dock-preview-1.8.4.xpi",
-          "update_hash": "sha256:b4d17bc4e0dd5c252e327dd7879281b05e0caf9a223a9f6898052957ab9d9859",
+          "version": "1.8.5",
+          "update_link": "https://akikuno.github.io/firefox-install/project-dock-preview-1.8.5.xpi",
+          "update_hash": "sha256:7c19bb9fb065faa0a7b1d0d975596e08fabd60595adf10fc01f1ec1d0990b5cf",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
