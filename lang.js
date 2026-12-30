@@ -58,30 +58,19 @@ const updates = {
   'zh-Hant': ['支援自動更新', '手動更新'],
   ko: ['자동 업데이트 지원', '수동 업데이트']
 };
-const trials = {
-  en: ['Firefox · Preview','Separate from the ChatGPT editions. Allow each site in the extension menu and reload. Settings stay on this device. No Drive sync.'],
-  ja: ['Firefox · 試験版','ChatGPT 版と併用できます。拡張機能のメニューで利用するサイトを許可し、再読み込みしてください。設定はこの端末だけに保存し、Drive 同期は行いません。'],
-  'zh-Hans': ['Firefox · 测试版','可与 ChatGPT 版同时使用。在扩展菜单中授权网站后重新加载。设置仅保存在此设备上，不与 Drive 同步。'],
-  'zh-Hant': ['Firefox · 測試版','可與 ChatGPT 版並用。在擴充套件選單中允許網站後重新載入。設定僅儲存在此裝置，不與 Drive 同步。'],
-  ko: ['Firefox · 시험판','ChatGPT 버전과 함께 사용할 수 있습니다. 확장 프로그램 메뉴에서 사이트를 허용하고 새로고침하세요. 설정은 이 기기에만 저장되며 Drive와 동기화되지 않습니다.']
-};
 function render(lang) {
-  const choice = byId('dockChoice');
-  if (choice) choice.textContent = ({
-    ja: 'どちらか一方を選んでください。設定は別々です。Claude と Gemini は許可したサイトのみで動作し、設定は端末内に保存します。',
-    'zh-Hans': '请选择一个版本。设置独立。Claude 和 Gemini 仅在授权后启用，设置只保存在本机。',
-    'zh-Hant': '請選擇一個版本。設定獨立。Claude 和 Gemini 僅在授權後啟用，設定只儲存在本機。',
-    ko: '한 버전만 선택하세요. 설정은 별개입니다. Claude와 Gemini는 허용한 경우만 작동하며 설정은 기기에만 저장됩니다.'
-  })[lang] || 'Choose one edition. Settings are separate. Claude and Gemini are optional and local only.';
-  if (byId('trialBadge')) {
-    byId('trialBadge').textContent = trials[lang][0];
-    byId('trialText').textContent = trials[lang][1];
-  }
+  const parallel=byId('parallelText');
+  if(parallel) parallel.textContent=({
+    ja:'ChatGPT で拡張機能アイコンを押すと、1つのタブで最大6つの会話を並べられます。単独でも使えます。Project Dock と併用するとフォルダーから選べます。配置は端末内に保存します。',
+    'zh-Hans':'在 ChatGPT 点击扩展图标，在同一标签页并排使用最多 6 个聊天。可独立使用，也可从 Project Dock 文件夹选择。布局保存在本机。',
+    'zh-Hant':'在 ChatGPT 點選擴充功能圖示，在同一分頁並排使用最多 6 個對話。可獨立使用，也可從 Project Dock 資料夾選取。版面儲存在本機。',
+    ko:'ChatGPT에서 확장 아이콘을 누르면 한 탭에서 최대 6개 대화를 볼 수 있습니다. 단독으로 사용하거나 Project Dock 폴더에서 선택하세요. 배치는 이 기기에 저장됩니다.'
+  })[lang] || 'Open ChatGPT and click the extension icon to use up to six chats in one tab. Works on its own or with Project Dock folders. Saved layouts stay on this device.';
   document.documentElement.lang = lang;
   byId('language').value = lang;
   ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
   const labels = updates[lang];
-  ['add1','add2','add3','add4','add5','trialDock','trialOpener'].forEach(id => {
+  ['add1','add2','add3','add4','add5','add6'].forEach(id => {
     const link = byId(id);
     if (!link) return;
     const mode = link.dataset.updates === 'auto' ? labels[0] : labels[1];

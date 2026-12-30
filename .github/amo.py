@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urljoin
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 ADDONS = {
+    "parallel": (None, "parallel-local-test@akikuno.github.io", "Project-Dock-Parallel"),
     "dock": ("3175147", "project-dock-for-chatgpt@akikuno.github.io", "Project-Dock"),
     "opener": ("3175146", "project-tab-opener@akikuno.github.io", "Project-Tab-Opener"),
     # Created by its first unlisted upload; the API accepts the GUID in place of the number.
@@ -21,10 +22,17 @@ PREVIEWS = {
 }
 for key, (_,label,guid) in PREVIEWS.items():
     ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
-NO_SOURCE = {"guard", "warmtab", "tilenest", "opener-preview"}
+NO_SOURCE = {"guard", "warmtab", "tilenest", "opener-preview", "parallel"}
 # Install card added to index.html by the first release (see lang.js for translations), and the id of its link.
-CARD_IDS = {"guard": "add3", "warmtab": "add4", "tilenest": "add5"}
+CARD_IDS = {"guard": "add3", "warmtab": "add4", "tilenest": "add5", "parallel":"add6"}
 CARDS = {
+    "parallel": """<article>
+<img src="dock.png" alt="">
+<h2 id="parallel">Project Dock Parallel</h2>
+<p id="parallelText">Open ChatGPT and click the extension icon to use up to six chats in one tab. Works on its own or with Project Dock folders. Saved layouts stay on this device.</p>
+<a href="{name}" data-updates="auto" aria-labelledby="add6 parallel" id="add6"><span>Firefox</span><span>v{version}</span></a>
+</article>
+""",
     "guard": """<article>
 <img src="enter-guard.png" alt="">
 <h2 id="guard">Enter Guard for AI Chat</h2>
@@ -278,7 +286,13 @@ def first_stage(product,v,data):
         html=html.replace(marker,link+"\n"+marker)
     else:
         require(f'id="{CARD_IDS[product]}"' not in html,"Unexpected release page")
-        html=html.replace("</section>",CARDS[product].format(name=name,version=v)+"</section>")
+        marker='</article>\n' if product=="parallel" else "</section>"
+        card=CARDS[product].format(name=name,version=v)
+        if product=="parallel":
+            require(marker in html,"Missing Dock card")
+            html=html.replace(marker,marker+card,1)
+        else:
+            html=html.replace(marker,card+marker)
     feed=json.loads(Path("updates.json").read_text())
     feed["addons"][guid]={"updates":[dict(version=v,update_link=SITE+name,update_hash=digest(data),
         applications={"gecko":{"strict_min_version":"142.0"}})]}
@@ -297,6 +311,16 @@ def stage(product,v,data):
     oldname=item["update_link"].split("/")[-1]
     require(not Path(name).exists(),"Existing release")
     html=Path("index.html").read_text()
+    if product not in PREVIEWS or oldname in html:
+        html=update_button(html,oldname,old,name,v,product)
+    feed=json.loads(Path("updates.json").read_text())
+    item.update(version=v,update_link=SITE+name,update_hash=digest(data))
+    feed["addons"][guid]["updates"]=[item]
+    Path(name).write_bytes(data)
+    Path("index.html").write_text(html)
+    Path("updates.json").write_text(json.dumps(feed,indent=2)+"\n")
+
+def update_button(html,oldname,old,name,v,product):
     require(html.count(oldname)==1,"Unexpected release page")
     pattern='(href="'+re.escape(oldname)+'"[^\\n]*?>v)'+re.escape(old)+'<'
     html,count=re.subn(pattern,lambda match:match[1]+v+'<',html)
@@ -312,12 +336,7 @@ def stage(product,v,data):
         lines.insert(i+1,link.replace("trialDock trialBadge","trialDock dock").replace("<span>Project Dock</span>","<span>Firefox · ChatGPT + Claude + Gemini</span>"))
         lines.insert(i+2,'<small id="dockChoice">Choose one edition. Settings are separate. Claude and Gemini are optional and local only.</small>')
         html=("\n".join(lines)+"\n").replace("lang.js?v=6","lang.js?v=7")
-    feed=json.loads(Path("updates.json").read_text())
-    item.update(version=v,update_link=SITE+name,update_hash=digest(data))
-    feed["addons"][guid]["updates"]=[item]
-    Path(name).write_bytes(data)
-    Path("index.html").write_text(html)
-    Path("updates.json").write_text(json.dumps(feed,indent=2)+"\n")
+    return html
 
 if __name__=="__main__":
     if sys.argv[1]=="check":
