@@ -59,13 +59,6 @@ const updates = {
   ko: ['자동 업데이트 지원', '수동 업데이트']
 };
 function render(lang) {
-  const parallel=byId('parallelText');
-  if(parallel) parallel.textContent=({
-    ja:'ChatGPT で拡張機能アイコンを押すと、1つのタブで最大6つの会話を並べられます。単独でも使えます。Project Dock と併用するとフォルダーから選べます。配置は端末内に保存します。',
-    'zh-Hans':'在 ChatGPT 点击扩展图标，在同一标签页并排使用最多 6 个聊天。可独立使用，也可从 Project Dock 文件夹选择。布局保存在本机。',
-    'zh-Hant':'在 ChatGPT 點選擴充功能圖示，在同一分頁並排使用最多 6 個對話。可獨立使用，也可從 Project Dock 資料夾選取。版面儲存在本機。',
-    ko:'ChatGPT에서 확장 아이콘을 누르면 한 탭에서 최대 6개 대화를 볼 수 있습니다. 단독으로 사용하거나 Project Dock 폴더에서 선택하세요. 배치는 이 기기에 저장됩니다.'
-  })[lang] || 'Open ChatGPT and click the extension icon to use up to six chats in one tab. Works on its own or with Project Dock folders. Saved layouts stay on this device.';
   document.documentElement.lang = lang;
   byId('language').value = lang;
   ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
@@ -73,15 +66,14 @@ function render(lang) {
   const [major,minor]=(dockLink?.lastElementChild.textContent.match(/\d+/g)||[]).map(Number);
   if(major>1 || (major===1 && minor>=9)){
     byId('organize').textContent+=' '+(({
-      ja:'Firefox 版は並列表示を内蔵。フォルダーの「並べて開く」から最大6件を選べます。Parallel の追加は不要です。',
-      'zh-Hans':'Firefox 版内置并排显示功能，可从文件夹选择最多 6 个项目。无需另装 Parallel。',
-      'zh-Hant':'Firefox 版內建並排顯示功能，能從資料夾選擇最多 6 個專案。無須另裝 Parallel。',
-      ko:'Firefox에서는 폴더에서 최대 6개 프로젝트를 나란히 열 수 있습니다. Parallel을 따로 설치할 필요가 없습니다.'
-    })[lang] || 'Open up to six projects side by side from a folder in Firefox. No separate Parallel installation needed.');
-    if(parallel)parallel.textContent=lang==='ja'?'並列表示だけを使いたい方向けの単体版です。Firefox 版 Project Dock にも同じ機能が含まれます。保存した配置は別々に管理されます。':parallel.textContent;
+      ja:'Firefox 版は並列表示を内蔵。フォルダーの「並べて開く」から最大6件を選べます。',
+      'zh-Hans':'Firefox 版内置并排显示功能，可从文件夹选择最多 6 个项目。',
+      'zh-Hant':'Firefox 版內建並排顯示功能，能從資料夾選擇最多 6 個專案。',
+      ko:'Firefox에서는 폴더에서 최대 6개 프로젝트를 나란히 열 수 있습니다.'
+    })[lang] || 'Open up to six projects side by side from a folder in Firefox.');
   }
   const labels = updates[lang];
-  ['add1','add2','add3','add4','add5','add6'].forEach(id => {
+  ['add1','add2','add3','add4','add5'].forEach(id => {
     const link = byId(id);
     if (!link) return;
     const mode = link.dataset.updates === 'auto' ? labels[0] : labels[1];
