@@ -17,9 +17,9 @@
     "project-tab-opener@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.5.0.6",
-          "update_link": "https://akikuno.github.io/firefox-install/project-tab-opener-1.5.0.6.xpi",
-          "update_hash": "sha256:4a8ff6ab106efd918826cc996b44b368696dc06864b1e7e6eecf82c3fa6bf1b6",
+          "version": "1.6.0",
+          "update_link": "https://akikuno.github.io/firefox-install/project-tab-opener-1.6.0.xpi",
+          "update_hash": "sha256:a1282cfbbdf34825af67e739dde84974d5087810052adccd595c612ef931abb2",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
