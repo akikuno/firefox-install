@@ -69,6 +69,17 @@ function render(lang) {
   document.documentElement.lang = lang;
   byId('language').value = lang;
   ids.forEach((id,i) => { const el = byId(id); if (el) el.textContent = messages[lang][i]; });
+  const dockLink=byId('add1');
+  const [major,minor]=(dockLink?.lastElementChild.textContent.match(/\d+/g)||[]).map(Number);
+  if(major>1 || (major===1 && minor>=9)){
+    byId('organize').textContent+=' '+(({
+      ja:'Firefox 版は並列表示を内蔵。フォルダーの「並べて開く」から最大6件を選べます。Parallel の追加は不要です。',
+      'zh-Hans':'Firefox 版内置并排显示功能，可从文件夹选择最多 6 个项目。无需另装 Parallel。',
+      'zh-Hant':'Firefox 版內建並排顯示功能，能從資料夾選擇最多 6 個專案。無須另裝 Parallel。',
+      ko:'Firefox에서는 폴더에서 최대 6개 프로젝트를 나란히 열 수 있습니다. Parallel을 따로 설치할 필요가 없습니다.'
+    })[lang] || 'Open up to six projects side by side from a folder in Firefox. No separate Parallel installation needed.');
+    if(parallel)parallel.textContent=lang==='ja'?'並列表示だけを使いたい方向けの単体版です。Firefox 版 Project Dock にも同じ機能が含まれます。保存した配置は別々に管理されます。':parallel.textContent;
+  }
   const labels = updates[lang];
   ['add1','add2','add3','add4','add5','add6'].forEach(id => {
     const link = byId(id);

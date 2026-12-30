@@ -343,10 +343,12 @@ if __name__=="__main__":
         for key in ADDONS:check(key)
     elif sys.argv[1]=="release":
         selected=sys.argv[2]
-        require(selected in (*ADDONS,"both","previews"),"Unknown product")
+        require(selected in (*ADDONS,"both","previews","dock-only"),"Unknown product")
         # "both" keeps its original meaning: Project Dock and Project Tab Opener
         selected=["dock","opener"] if selected=="both" else list(PREVIEWS) if selected=="previews" else [selected]
-        if "dock" in selected or "dock-preview" in selected:
+        if selected==["dock-only"]:
+            selected=["dock"]
+        elif "dock" in selected or "dock-preview" in selected:
             selected=["dock","dock-preview"]+[k for k in selected if k not in ("dock","dock-preview")]
         for key in selected:candidate(key)
         for key in selected:
