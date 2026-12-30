@@ -97,6 +97,20 @@
           }
         }
       ]
+    },
+    "parallel-local-test@akikuno.github.io": {
+      "updates": [
+        {
+          "version": "0.2.1",
+          "update_link": "https://akikuno.github.io/firefox-install/project-dock-parallel-0.2.1.xpi",
+          "update_hash": "sha256:1ed162d55f596b13b5e27c94db4f13d2735325c819c6802fc427991a6083544d",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
