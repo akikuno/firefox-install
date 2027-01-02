@@ -31,9 +31,9 @@
     "enter-guard@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.0.1",
-          "update_link": "https://akikuno.github.io/firefox-install/enter-guard-1.0.1.xpi",
-          "update_hash": "sha256:ed86c3556b863c3d1585f9e96b06baf29908d36bb29553aeb1cc609e5fe6cf74",
+          "version": "1.0.2",
+          "update_link": "https://akikuno.github.io/firefox-install/enter-guard-1.0.2.xpi",
+          "update_hash": "sha256:1ea88df7d5542d4424f169f82170a4b58cad93543b3c971a0aeb9627c907783f",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
