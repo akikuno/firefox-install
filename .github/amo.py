@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urljoin
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 ADDONS = {
+    "citefolio": (None, "citefolio@akikuno.github.io", "CiteFolio"),
     "parallel": (None, "parallel-local-test@akikuno.github.io", "Project-Dock-Parallel"),
     "dock": ("3175147", "project-dock-for-chatgpt@akikuno.github.io", "Project-Dock"),
     "opener": ("3175146", "project-tab-opener@akikuno.github.io", "Project-Tab-Opener"),
@@ -22,10 +23,17 @@ PREVIEWS = {
 }
 for key, (_,label,guid) in PREVIEWS.items():
     ADDONS[key]=(None,guid,label.replace(" ","-")+"-Preview")
-NO_SOURCE = {"guard", "warmtab", "tilenest", "opener-preview", "parallel"}
+NO_SOURCE = {"citefolio", "guard", "warmtab", "tilenest", "opener-preview", "parallel"}
 # Install card added to index.html by the first release (see lang.js for translations), and the id of its link.
-CARD_IDS = {"guard": "add3", "warmtab": "add4", "tilenest": "add5", "parallel":"add6"}
+CARD_IDS = {"citefolio":"add7", "guard": "add3", "warmtab": "add4", "tilenest": "add5", "parallel":"add6"}
 CARDS = {
+    "citefolio": """<article>
+<img src="citefolio.png" alt="">
+<h2 id="citefolio">CiteFolio</h2>
+<p id="citeText">Name research PDFs by year, first author and title. Allow site access in the extension. Paper identifiers may be sent to Crossref and Europe PMC.</p>
+<a href="{name}" data-updates="auto" aria-labelledby="add7 citefolio" id="add7"><span>Firefox</span><span>v{version}</span></a>
+</article>
+""",
     "parallel": """<article>
 <img src="dock.png" alt="">
 <h2 id="parallel">Project Dock Parallel</h2>
