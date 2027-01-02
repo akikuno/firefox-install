@@ -115,9 +115,9 @@
     "citefolio@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.0.0",
-          "update_link": "https://akikuno.github.io/firefox-install/citefolio-1.0.0.xpi",
-          "update_hash": "sha256:5eab18b2936c5a3df4f904d2d251f56cd930a9735d4d0b6b2233b061a9b36097",
+          "version": "1.0.1",
+          "update_link": "https://akikuno.github.io/firefox-install/citefolio-1.0.1.xpi",
+          "update_hash": "sha256:fd13a2155d293134a45a1efa41961e7f0a354d671807e57622446bf034fd4407",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
