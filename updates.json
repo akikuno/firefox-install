@@ -3,9 +3,9 @@
     "project-dock-for-chatgpt@akikuno.github.io": {
       "updates": [
         {
-          "version": "1.9.3",
-          "update_link": "https://akikuno.github.io/firefox-install/project-dock-1.9.3.xpi",
-          "update_hash": "sha256:5795b92fb8945d882705022dbe3f4aba412628648dd7e5d2e18e3d6d692650ff",
+          "version": "1.9.4",
+          "update_link": "https://akikuno.github.io/firefox-install/project-dock-1.9.4.xpi",
+          "update_hash": "sha256:31e5fcd99e540403edaf819ec64306fc35b6a05f2e9e672a341e19882b623bc6",
           "applications": {
             "gecko": {
               "strict_min_version": "142.0"
