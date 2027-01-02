@@ -74,11 +74,11 @@ function render(lang) {
   }
   const cite = byId('citeText');
   if (cite) cite.textContent = ({
-    ja:'論文PDFを出版年・筆頭著者・タイトルで自動命名します。追加後にアイコンからサイトへのアクセスを許可してください。論文IDなどをCrossrefやEurope PMCに照会します。',
-    'zh-Hans':'按年份、第一作者和标题命名论文 PDF。请在扩展中允许网站访问。论文标识符可能会发送到 Crossref 和 Europe PMC。',
-    'zh-Hant':'依年份、第一作者和標題命名論文 PDF。請在擴充套件中允許網站存取。論文識別碼可能會傳送至 Crossref 和 Europe PMC。',
-    ko:'연도, 제1저자, 제목으로 논문 PDF의 이름을 지정합니다. 확장 프로그램에서 사이트 접근을 허용하세요. 논문 식별자를 Crossref 및 Europe PMC에 전송할 수 있습니다.'
-  })[lang] || 'Name research PDFs by year, first author and title. Allow site access in the extension. Paper identifiers may be sent to Crossref and Europe PMC.';
+    ja:'論文PDFを出版年・筆頭著者・タイトルで自動命名します。インストール時にHTTPSサイトへのアクセスを許可すると有効になります。論文IDなどをCrossrefやEurope PMCに照会します。',
+    'zh-Hans':'按年份、第一作者和标题命名论文 PDF。需要 HTTPS 网站访问权限。论文标识符可能会发送到 Crossref 和 Europe PMC。',
+    'zh-Hant':'依年份、第一作者和標題命名論文 PDF。需要 HTTPS 網站存取權限。論文識別碼可能會傳送至 Crossref 和 Europe PMC。',
+    ko:'연도, 제1저자, 제목으로 논문 PDF의 이름을 지정합니다. HTTPS 사이트 접근 권한이 필요합니다. 논문 식별자를 Crossref 및 Europe PMC에 전송할 수 있습니다.'
+  })[lang] || 'Name research PDFs by year, first author and title. Requires access to HTTPS sites. Paper identifiers may be sent to Crossref and Europe PMC.';
   const labels = updates[lang];
   ['add1','add2','add3','add4','add5','add7'].forEach(id => {
     const link = byId(id);
